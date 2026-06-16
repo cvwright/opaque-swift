@@ -1,0 +1,33 @@
+[package]
+name = "opaque-swift"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "OPAQUE client (UniFFI Swift bindings) — cipher-suite-compatible with opaque-snake"
+
+[lib]
+name = "opaque_swift"
+# staticlib → linked into the XCFramework for iOS/tvOS/macOS.
+# lib       → lets `cargo test` and uniffi-bindgen consume the crate normally.
+crate-type = ["staticlib", "lib"]
+
+[dependencies]
+# Cipher suite MUST stay identical to opaque-snake (../opaque-snake) for export_key interop:
+# Ristretto255 OPRF, TripleDh<Ristretto255, Sha512>, Argon2 default KSF.
+# `=` pins EXACTLY pre.1 to match opaque-snake's Cargo.lock. A bare "4.1.0-pre.1" requirement
+# also admits pre.2+, which could change the protocol bytes and break export_key interop.
+opaque-ke = { version = "=4.1.0-pre.1", default-features = false, features = ["ristretto255", "argon2"] }
+# "cli" provides `uniffi::uniffi_bindgen_main()` for the in-tree `uniffi-bindgen` binary
+# below, so the build script needs no separately-installed bindgen tool.
+uniffi = { version = "0.28", features = ["cli"] }
+rand = "0.8"
+sha2 = "0.10"
+thiserror = "2.0"
+
+# In-tree bindgen so `cargo run --bin uniffi-bindgen` works (library mode → Swift).
+[[bin]]
+name = "uniffi-bindgen"
+path = "uniffi-bindgen.rs"
+
+# Pin transitive crypto deps to match opaque-snake's Cargo.lock (argon2 0.5.3, etc.).
+# `cargo update -p <crate> --precise <ver>` if resolution drifts. See README.

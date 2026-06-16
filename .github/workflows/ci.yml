@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  rust:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify interop-critical version pins
+        run: |
+          set -e
+          for pin in 'opaque-ke" *\n *version = "4.1.0-pre.1' 'argon2" *\n *version = "0.5.3' 'voprf" *\n *version = "0.5.0'; do
+            grep -Pzoq "name = \"${pin}" Cargo.lock || { echo "Cargo.lock drifted from required pin: $pin"; exit 1; }
+          done
+      - run: cargo build --verbose
+      - run: cargo test --verbose
+
+  xcframework:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add Apple targets
+        run: |
+          rustup target add aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios \
+            aarch64-apple-darwin x86_64-apple-darwin
+      # tvOS is deferred: Tier 3, needs nightly + -Z build-std. See scripts/build-xcframework.sh.
+      - name: Build XCFramework
+        run: scripts/build-xcframework.sh

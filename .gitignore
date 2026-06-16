@@ -1,0 +1,14 @@
+# Rust
+/target
+
+# SwiftPM
+/.build
+/.swiftpm
+
+# Build artifacts (the XCFramework is a release asset, not committed; consumers fetch it via
+# the url+checksum binaryTarget). Cargo.lock IS committed — it pins the interop-critical
+# crypto crate versions.
+OpaqueSwift.xcframework
+OpaqueSwift.xcframework.zip
+
+.DS_Store
