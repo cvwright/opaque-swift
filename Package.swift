@@ -10,17 +10,17 @@ let package = Package(
         .library(name: "OpaqueSwift", targets: ["OpaqueSwift"]),
     ],
     targets: [
-        // The compiled Rust staticlib + C headers, as an XCFramework.
+        // The compiled Rust staticlib + C headers, as an XCFramework, fetched from the GitHub
+        // release. The asset must be the exact zip that produced this checksum (re-zipping is
+        // not byte-stable). Regenerate both with `scripts/build-xcframework.sh`.
         //
-        // Local development: run `scripts/build-xcframework.sh`, then use the local path below.
-        // Release: replace with the url + checksum form (checksum printed by the build script):
-        //
-        //   .binaryTarget(
-        //       name: "OpaqueSwiftFFI",
-        //       url: "https://github.com/cvwright/opaque-swift/releases/download/v0.1.0/OpaqueSwift.xcframework.zip",
-        //       checksum: "<printed by build-xcframework.sh>"
-        //   ),
-        .binaryTarget(name: "OpaqueSwiftFFI", path: "OpaqueSwift.xcframework"),
+        // Local development against an unreleased build: comment this out and use
+        //   .binaryTarget(name: "OpaqueSwiftFFI", path: "OpaqueSwift.xcframework"),
+        .binaryTarget(
+            name: "OpaqueSwiftFFI",
+            url: "https://github.com/cvwright/opaque-swift/releases/download/v0.1.0/OpaqueSwift.xcframework.zip",
+            checksum: "adcd33ec36889381623bc06ba02d17ded857bb3e978a778da58250f416e017a0"
+        ),
 
         // The committed UniFFI-generated Swift wrapper; imports the `opaque_swiftFFI` module.
         .target(
